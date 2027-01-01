@@ -1,0 +1,20 @@
+% Generated from optimized serial timing SHA-256 49a38016f99f9d053a189a1fb67bce67010f8868efe5031c6d0683f926677354
+% Benchmark mapping: Nominal = development-51; Cell 1 low power = development-53; Cell 2 low power = development-55; High load = development-58.
+\subsection{Optimized end-to-end cost}
+We timed the four prespecified development scenarios with three serial repetitions per group. Nominal uses 30\,dBm and a 10-ms packet-offer interval. Cell 1 low power reduces cell 1 to $-26$\,dBm, and Cell 2 low power reduces cell 2 to $-35$\,dBm. Both use the same 10-ms packet-offer interval. High load uses nominal power and a 3-ms packet-offer interval. Table~\ref{tab:runtime} reports median wall times including trace acquisition and full native fallback on referral.
+\begin{table}[!tbp]
+\centering
+\caption{Median wall time (seconds) by benchmark scenario.}
+\label{tab:runtime}
+\begin{tabular}{lrrrr}
+\toprule
+Scenario & Native & Screen & Heuristic & Replay \\
+\midrule
+Nominal & 7.51 & 0.652 & 0.000899 & 3.61 \\
+Cell 1 low power & 7.42 & 0.625 & 0.00127 & 4.23 \\
+Cell 2 low power & 7.26 & 0.594 & 0.00096 & 3.8 \\
+High load & 12.15 & 13 & 12.2 & 5.91 \\
+\bottomrule
+\end{tabular}
+\end{table}
+Relative to summed native scenario medians, the full-native-to-method time ratios were 2.31, 2.83, 1.96 for the screen, the power-window heuristic, and fixed-cell replay, respectively. The screen took longer than the native sweep under high load, despite its lower summed time across the four scenarios. These measurements support a within-host comparison.

@@ -1,0 +1,33 @@
+% Generated from score 5714afefcaba8593424d4a603908104a760309736c5ddccba93a94cb83f47398 and uncertainty a607ad8bb3685fb0a2314818381d4889c1d3cb39f7c5cff60b21011cb62bbb1b
+\subsection{Screening outcomes}
+The frozen comparison included 64 registered groups, with 0 groups with invalid 5G-LENA runs.
+Table~\ref{tab:heldout} reports accepted groups against all registered groups and native regret among accepted groups.
+The exceedance count uses the predeclared tolerance of one deadline-deficit window.
+The full native sweep evaluates every valid group directly and has zero selection regret by definition.
+\begin{table*}[!t]
+\centering
+\caption{Held-out coverage and native selection regret over 64 registered groups.}
+\label{tab:heldout}
+\begin{tabular}{lrrrr}
+\toprule
+Method & Accepted & Coverage (\%) & Mean regret (windows) & Exceedances \\
+\midrule
+Persistent-loss screen & 45 & 70.3 & 0.00 & 0/45 \\
+Persistent-loss screen, zero delay & 45 & 70.3 & 0.00 & 0/45 \\
+Two-model screen & 41 & 64.1 & 0.00 & 0/41 \\
+Two-model screen, zero delay & 43 & 67.2 & 0.00 & 0/43 \\
+Stay and refer & 34 & 53.1 & 0.00 & 0/34 \\
+Power-window heuristic & 45 & 70.3 & 0.00 & 0/45 \\
+Fixed interruption & 64 & 100.0 & 4.05 & 14/64 \\
+Frozen LTE queue & 64 & 100.0 & 1.59 & 11/64 \\
+Fixed-cell trace replay & 64 & 100.0 & 0.00 & 0/64 \\
+Full native sweep & --- & --- & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table*}
+The persistent-loss screen and power-window heuristic accepted the same 45 groups, giving 70.3\% coverage with a stratified group-bootstrap interval of 65.6\% to 75.0\%. Neither exceeded tolerance among those choices. Their conservative one-sided exceedance bound was 23.9\% at the observed accepted-family mixture, so the zero observed events do not establish a 10\% population-risk bound.
+
+% Held-out policy disagreement: degraded_source-3208.
+The methods differed in policy choice only in the case with cell 1 reduced to $-29$\,dBm and a 12-ms packet-offer interval, where the screen chose balanced and the heuristic chose strongest. Both choices had zero native regret. Thus, this cohort provides no evidence that the screen improved selection over the input-only heuristic. Fixed-cell replay accepted all 64 groups without an observed exceedance, although its conservative bound was 24.0\%. The comparison of absolute prediction error and individual disagreements below explains why coverage and decision regret must be considered together.
+
+\IfFileExists{timing-results.tex}{\input{timing-results.tex}}{\par\noindent\textbf{Timing status.} Optimized serial cost comparison pending.}
