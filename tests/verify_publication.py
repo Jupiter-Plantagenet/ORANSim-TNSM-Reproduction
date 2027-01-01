@@ -5,6 +5,7 @@ from collections import Counter
 from io import BytesIO
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -17,6 +18,10 @@ SCENARIOS = (
     ("development-55", "Cell 2 low power", 10, "cell-2", -35),
     ("development-58", "High load", 3, None, None),
 )
+NON_PUBLICATION_TEXT = re.compile(
+    r"\b(?:pending|todo|fixme|tbd|placeholder|original\s+screen|development-\d+|"
+    r"degraded\\?_(?:source|target)-\d+|(?:nominal|overload)-\d+)\b", re.IGNORECASE,
+)
 
 
 def require(condition, message):
@@ -28,10 +33,25 @@ def model_inputs(archive, path):
     return json.loads(archive.read(path))
 
 
+def visible_latex(source):
+    return re.sub(r"(?<!\\)%[^\n]*", "", source)
+
+
+def check_publication_language(timing, results):
+    for name, source in (("timing-results.tex", timing), ("results.tex", results)):
+        match = NON_PUBLICATION_TEXT.search(visible_latex(source))
+        require(match is None, f"Draft language or internal ID in {name}: {match[0] if match else ''}")
+    visible_results = visible_latex(results)
+    required = r"\input{timing-results.tex}"
+    require(visible_results.count(required) == 1 and required in visible_results.splitlines()
+            and r"\IfFileExists{timing-results.tex}" not in visible_results,
+            "Screening results must require the timing LaTeX fragment")
+
+
 def check_scenarios(archive, timing, results):
     data = model_inputs(archive, "study/screening-development-inputs/manifest.json")
     rows = {row["group"]: row for row in data["groups"]}
-    visible_timing = "\n".join(line for line in timing.splitlines() if not line.startswith("%"))
+    visible_timing = visible_latex(timing)
     for group, label, offer_ms, cell, power in SCENARIOS:
         row = rows[group]
         window = row["power_window"] or {}
@@ -46,7 +66,7 @@ def check_scenarios(archive, timing, results):
     power = case["power_window"]
     require((power["cell"], power["power_dbm"], case["offer_interval_ms"]) == ("cell-1", -29, 12),
             "Archived held-out disagreement setting differs")
-    visible_results = "\n".join(line for line in results.splitlines() if not line.startswith("%"))
+    visible_results = visible_latex(results)
     require("% Held-out policy disagreement: degraded_source-3208." in results
             and "degraded" not in visible_results and r"$-29$\,dBm and a 12-ms" in visible_results,
             "Held-out example lacks a publication label and a traceable ID")
@@ -106,9 +126,12 @@ def verify(archive, repository):
             require(generated == archive.read(relative), f"Generated LaTeX differs from archive: {name}")
             if repository:
                 require(generated == (repository / relative).read_bytes(), f"Generated LaTeX differs from repository: {name}")
-        check_scenarios(archive, (scratch / "timing-results.tex").read_text(), (scratch / "results.tex").read_text())
+        timing = (scratch / "timing-results.tex").read_text()
+        results = (scratch / "results.tex").read_text()
+        check_publication_language(timing, results)
+        check_scenarios(archive, timing, results)
         check_fit(archive)
-    print("Timing JSON, publication LaTeX, scenario conditions, and calibration counts verified.")
+    print("Timing JSON, publication LaTeX, required timing input, scenario conditions, and calibration counts verified.")
 
 
 def main():

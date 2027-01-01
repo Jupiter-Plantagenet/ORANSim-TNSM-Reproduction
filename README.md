@@ -2,7 +2,7 @@
 
 This repository contains the experimental evidence for *Auditing Fixed-Cell Replay for 5G NR Handover Policy Selection*.
 
-Download the [versioned reproduction bundle](https://github.com/Jupiter-Plantagenet/ORANSim-TNSM-Reproduction/releases/tag/v1.0.1), extract it, and follow the included README. The offline verifier requires Python 3.10 or newer.
+Download the [versioned reproduction bundle](https://github.com/Jupiter-Plantagenet/ORANSim-TNSM-Reproduction/releases/tag/v1.0.2), extract it, and follow the included README. The offline verifier requires Python 3.10 or newer.
 
 ```bash
 unzip ORANSim-TNSM-reproduction.zip -d oransim-reproduction
@@ -20,7 +20,7 @@ The top-level verifier checks the archives and recomputes results from recorded 
 
 ## Manuscript tables
 
-Version 1.0.1 regenerates [Table III](publication/timing-results.tex) and the [held-out screening results](publication/results.tex) from the archived inputs. The timing table names the nominal, cell 1 low-power, cell 2 low-power, and high-load scenarios. The original identifiers remain in JSON and LaTeX comments.
+The bundle regenerates [Table III](publication/timing-results.tex) and the [held-out screening results](publication/results.tex) from the archived inputs. The timing table names the nominal, cell 1 low-power, cell 2 low-power, and high-load scenarios. The original identifiers remain in JSON and LaTeX comments. The screening fragment requires `timing-results.tex` at compile time.
 
 From this repository, run the publication regression check against the downloaded release ZIP.
 

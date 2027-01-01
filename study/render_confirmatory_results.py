@@ -111,10 +111,7 @@ def render(score, uncertainty):
     out.extend((r"\bottomrule", r"\end{tabular}", r"\end{table*}"))
 
     out.extend(compare_accepted_decisions(score, uncertainty))
-    out.append(
-        r"\IfFileExists{timing-results.tex}{\input{timing-results.tex}}"
-        r"{\par\noindent\textbf{Timing status.} Optimized serial cost comparison pending.}"
-    )
+    out.append(r"\input{timing-results.tex}")
     return "\n".join(out) + "\n"
 
 
